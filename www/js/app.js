@@ -497,12 +497,24 @@
     btn.disabled = true;
     S.createAccount().then(function (a) {
       go("#/home");
-      toast("رقمك في الملاذ الآمن: مجهول رقم " + a.num);
+      showWelcomeMessage(a);
     }).catch(function (e) { toast(e.message); }).then(function () { btn.disabled = false; });
   });
+  function showWelcomeMessage(account) {
+    if (!account || account.num == null) return;
+    $("#welcome-number").textContent = String(account.num);
+    $("#welcome-message").hidden = false;
+  }
+  function closeWelcomeMessage() { $("#welcome-message").hidden = true; }
+  $("#welcome-continue").addEventListener("click", closeWelcomeMessage);
+  $("#welcome-close").addEventListener("click", closeWelcomeMessage);
   $("#more-info").addEventListener("click", function () { $("#info").hidden = !$("#info").hidden; });
   $("#resume").addEventListener("click", function () {
-    try { S.resume(); go("#/home"); } catch (e) { toast(e.message); }
+    try {
+      var account = S.resume();
+      go("#/home");
+      showWelcomeMessage(account || S.current());
+    } catch (e) { toast(e.message); }
   });
   window.addEventListener("hashchange", route);
 
@@ -517,7 +529,12 @@
     }),
     Promise.resolve().then(function () { return S.init(); }).catch(function (e) { initError = e; })
   ]).then(function () {
-    booted = true; route();
+    booted = true;
+    route();
+    // إظهار رسالة الترحيب في كل مرة يُفتح فيها التطبيق لحساب مسجل الدخول.
+    // الإغلاق يخص هذه الجلسة فقط؛ لا نخزن علامة تمنع ظهورها في المرات القادمة.
+    var activeAccount = S.current();
+    if (activeAccount) showWelcomeMessage(activeAccount);
     if (initError) toast(initError.message);
   });
 })();
