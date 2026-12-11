@@ -1,0 +1,21 @@
+{
+  "id": "/",
+  "name": "الملاذ الآمن",
+  "short_name": "الملاذ الآمن",
+  "description": "مساحة آمنة لمشاركة القصص والتجارب الشخصية",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#102f35",
+  "theme_color": "#087f78",
+  "icons": [
+    {
+      "src": "assets/icon-only.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

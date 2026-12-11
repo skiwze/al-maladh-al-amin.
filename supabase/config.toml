@@ -1,0 +1,3 @@
+# الدالة عامة (للقراءة فقط) فلا تحتاج JWT
+[functions.youtube-videos]
+verify_jwt = false
