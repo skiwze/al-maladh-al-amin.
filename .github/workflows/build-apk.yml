@@ -1,4 +1,5 @@
-name: Build Al Maladh Al Amin APK
+
+name: Build Al Maladh Al Amin Release
 
 on:
   workflow_dispatch:
@@ -6,6 +7,7 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout source
         uses: actions/checkout@v4
@@ -21,10 +23,11 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Prepare Android SDK (preinstalled on the runner)
+      - name: Install Android SDK components
         run: |
-          SDKM=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
-          yes | "$SDKM" --licenses > /dev/null || true
+          SDKM=$(find "$ANDROID_HOME/cmdline-tools" -name sdkmanager -type f | head -n 1)
+          test -n "$SDKM"
+          yes | "$SDKM" --licenses >/dev/null || true
           "$SDKM" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Install project dependencies
@@ -39,13 +42,56 @@ jobs:
       - name: Apply app icons
         run: npm run android:icons
 
-      - name: Build debug APK
-        working-directory: android
-        run: ./gradlew assembleDebug
+      - name: Prepare release signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          test -n "$ANDROID_KEYSTORE_BASE64"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/maladh.keystore"
+          test -s "$RUNNER_TEMP/maladh.keystore"
+          chmod 600 "$RUNNER_TEMP/maladh.keystore"
+          echo "ANDROID_KEYSTORE_FILE=$RUNNER_TEMP/maladh.keystore" >> "$GITHUB_ENV"
 
-      - name: Upload APK
+      - name: Configure release signing
+        run: |
+          cat >> android/app/build.gradle <<'EOF'
+
+          android {
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_FILE"))
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+              buildTypes {
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+              }
+          }
+          EOF
+
+      - name: Build signed APK and AAB
+        working-directory: android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew assembleRelease bundleRelease
+
+      - name: Upload signed APK
         uses: actions/upload-artifact@v4
         with:
-          name: al-maladh-al-amin-debug-apk
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+          name: al-maladh-al-amin-signed-apk
+          path: android/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      - name: Upload signed AAB
+        uses: actions/upload-artifact@v4
+        with:
+          name: al-maladh-al-amin-signed-aab
+          path: android/app/build/outputs/bundle/release/*.aab
           if-no-files-found: error
