@@ -1,6 +1,6 @@
 {
   "name": "al-maladh-al-amin",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "description": "تطبيق الملاذ الآمن",
   "scripts": {
@@ -8,11 +8,16 @@
     "android:sync": "npx cap sync android",
     "android:open": "npx cap open android",
     "android:run": "npx cap run android",
-    "icons": "npx capacitor-assets generate --android"
+    "icons": "npx capacitor-assets generate --android",
+    "postinstall": "node scripts/vendor.js",
+    "vendor": "node scripts/vendor.js",
+    "android:icons": "node scripts/apply-android-res.js"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
-    "@capacitor/core": "^7.4.3"
+    "@capacitor/core": "^7.4.3",
+    "@supabase/supabase-js": "2.45.4",
+    "@fontsource/cairo": "^5.0.0"
   },
   "devDependencies": {
     "@capacitor/assets": "^3.0.5",

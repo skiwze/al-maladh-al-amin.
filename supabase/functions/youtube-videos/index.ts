@@ -7,9 +7,16 @@ const corsHeaders = {
   "Access-Control-Allow-Methods": "GET, OPTIONS",
 };
 
+// كاش في ذاكرة النسخة الحية لمدة 30 دقيقة، حتى لا تستهلك الطلبات المتكررة حصة YouTube
+const CACHE_MS = 30 * 60 * 1000;
+let cached: { at: number; body: unknown } | null = null;
+
 Deno.serve(async (req) => {
   if (req.method === "OPTIONS") return new Response("ok", { headers: corsHeaders });
   if (req.method !== "GET") return Response.json({ error: "Method not allowed" }, { status: 405, headers: corsHeaders });
+  if (cached && Date.now() - cached.at < CACHE_MS) {
+    return Response.json(cached.body, { headers: { ...corsHeaders, "Cache-Control": "public, max-age=300" } });
+  }
   const apiKey = Deno.env.get("YOUTUBE_API_KEY");
   if (!apiKey) return Response.json({ error: "Missing YOUTUBE_API_KEY secret" }, { status: 500, headers: corsHeaders });
   try {
@@ -50,8 +57,10 @@ Deno.serve(async (req) => {
       pageToken = data.nextPageToken || "";
     } while (pageToken);
 
-    return Response.json({ success: true, count: videos.length, channelId: CHANNEL_ID, videos, fetchedAt: new Date().toISOString() }, {
-      headers: { ...corsHeaders, "Cache-Control": "public, max-age=60" },
+    const body = { success: true, count: videos.length, channelId: CHANNEL_ID, videos, fetchedAt: new Date().toISOString() };
+    cached = { at: Date.now(), body };
+    return Response.json(body, {
+      headers: { ...corsHeaders, "Cache-Control": "public, max-age=300" },
     });
   } catch (error) {
     return Response.json({ error: error instanceof Error ? error.message : "Unknown error" }, { status: 502, headers: corsHeaders });

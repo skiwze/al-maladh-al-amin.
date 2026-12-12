@@ -1,6 +1,7 @@
 // الملاذ الآمن — واجهة التطبيق (مطابقة للتصميم المرجعي)
 (function () {
   "use strict";
+  var SPLASH_MS = 2500; // مدة شاشة البداية بالميلي ثانية (غيّرها حسب الرغبة)
   var S = window.Store, booted = false, filter = "all", mode = "mix", offset = 0, total = 0, appending = false, routeId = 0;
   var $ = function (q) { return document.querySelector(q); };
   var splash = $("#splash-screen"), welcome = $("#welcome-screen"), view = $("#view"),
@@ -69,6 +70,11 @@
     }
     return [line.trim(), rest];
   }
+  // إذا كان للقصة عنوان محفوظ نعرضه مع المتن كاملاً (بدون اقتطاع أول جملة)، وإلا نستخرج العنوان من أول سطر
+  function titleBody(title, text) {
+    var t = String(title == null ? "" : title).trim();
+    return t ? [t, String(text == null ? "" : text)] : split(String(text == null ? "" : text));
+  }
   function toast(msg) {
     toastBox.textContent = msg; toastBox.hidden = false;
     clearTimeout(toast.t);
@@ -111,9 +117,9 @@
       '<button class="cta light" type="button" data-act="report" data-kind="' + kind + '" data-id="' + id + '">إرسال البلاغ</button></details>';
   }
   function card(s) {
-    var p = split(s.text);
+    var p = titleBody(s.title, s.text);
     return '<article class="card" data-go="#/story/' + s.id + '"><div class="row">' + who(s.num, s.at) + badge(s.cat) + '</div>' +
-      '<h3>' + esc(s.title || p[0]) + '</h3>' +
+      '<h3>' + esc(p[0]) + '</h3>' +
       (p[1] ? '<p class="snip">' + esc(p[1].slice(0, 140)) + (p[1].length > 140 ? "…" : "") + '</p>' : '') +
       '<div class="row foot"><span>' + I.bubble + ' ' + (s.commentCount || 0) + ' تعليق</span><span>اقرأ القصة ←</span></div></article>';
   }
@@ -154,7 +160,7 @@
   function renderYoutube(videos) {
     var track = $("#youtube-track"), note = $("#youtube-note");
     if (!track) return;
-    if (!videos.length) { track.innerHTML = '<div class="youtube-loading">ما كايناش فيديوهات عامة متاحة حالياً.</div>'; return; }
+    if (!videos.length) { track.innerHTML = '<div class="youtube-loading">لا توجد فيديوهات عامة متاحة حالياً.</div>'; return; }
     track.innerHTML = videos.map(function (v) {
       var thumb = v.thumbnail || "", title = esc(v.title || "فيديو من القناة"), url = v.url || ("https://www.youtube.com/watch?v=" + encodeURIComponent(v.videoId || ""));
       return '<a class="youtube-video" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">' +
@@ -166,7 +172,8 @@
   function loadYoutubeVideos() {
     if (!$("#youtube-track")) return;
     if (ytCache && Date.now() - ytAt < YT_TTL) { renderYoutube(ytCache); return; }
-    fetch("https://jeoaegzfrsfonclelezz.supabase.co/functions/v1/youtube-videos")
+    var base = (window.APP_CONFIG && window.APP_CONFIG.SUPABASE_URL) || "https://jeoaegzfrsfonclelezz.supabase.co";
+    fetch(base + "/functions/v1/youtube-videos")
       .then(function (res) { if (!res.ok) throw new Error("تعذر جلب الفيديوهات (" + res.status + ")"); return res.json(); })
       .then(function (data) {
         if (data && data.success === false) throw new Error(data.error || "فشل تحميل الفيديوهات");
@@ -261,13 +268,13 @@
   }
   function renderStory(s, id) {
     if (!s) { view.dataset.sid = ""; view.innerHTML = '<div class="topbar">' + BACK + '</div><div class="empty">هذه القصة غير موجودة.</div>'; return; }
-    var p = split(s.text);
+    var p = titleBody(s.title, s.text);
     var mine = S.current() && s.aid === S.current().id;
     var storyControls = mine ? '<div class="row2"><button class="cta light" type="button" data-go="#/write?edit=' + s.id + '">' + I.pencil + ' تعديل القصة</button><button class="cta light" type="button" data-act="delstory" data-id="' + s.id + '">' + I.trash + ' حذف القصة</button></div>' : '';
     view.dataset.sid = id;
     view.innerHTML = '<div class="topbar">' + BACK + '</div>' +
       '<article class="pad sp"><div class="row">' + who(s.num, s.at) + badge(s.cat) + '</div>' +
-      '<h2>' + esc(s.title || p[0]) + '</h2><div class="story-text">' + esc(p[1]) + '</div>' + storyControls + reportBox("story", s.id) +
+      '<h2>' + esc(p[0]) + '</h2><div class="story-text">' + esc(p[1]) + '</div>' + storyControls + reportBox("story", s.id) +
       '<div class="foot cnt">' + I.bubble + ' ' + s.comments.length + ' تعليق</div>' +
       '<h3 class="sec">التعليقات</h3>' +
       (s.comments.length ? s.comments.map(function (c) { return comment(c, s.id); }).join("") : '<p class="note">ابدأ التعليقات بكلمات محترمة.</p>') + '</article>';
@@ -276,10 +283,10 @@
   function pageDrafts() {
     var list = S.drafts();
     view.innerHTML = appbar("مسوداتي", BACK, '') + '<div class="wrap">' + (list.length ? list.map(function (d) {
-      var p = split(d.text || "");
+      var p = titleBody(d.title, d.text || "");
       return '<article class="card"><div class="row">' +
         '<button class="ibtn" type="button" data-go="#/write?draft=' + d.id + '" aria-label="تعديل">' + I.pencil + '</button>' +
-        '<h3>' + esc(d.title || p[0] || "بدون عنوان") + '</h3>' +
+        '<h3>' + esc(p[0] || "بدون عنوان") + '</h3>' +
         '<button class="ibtn red" type="button" data-act="deldraft" data-id="' + d.id + '" aria-label="حذف">' + I.trash + '</button></div>' +
         '<p class="snip">' + esc(p[1]) + '</p><p class="note">آخر تعديل: ' + ago(d.at) + '</p></article>';
     }).join("") : '<div class="empty">لا توجد مسودات. المسودات تظهر لك وحدك.</div>') + '</div>';
@@ -299,7 +306,7 @@
       panel(I.warn, "الإبلاغ عن إساءة", '<textarea class="field" placeholder="اكتب تفاصيل الإساءة..."></textarea><button class="cta light" type="button" data-act="problem">إرسال</button>') +
       panel(I.info, "حول التطبيق", "الملاذ الآمن: فضاء عربي لمشاركة القصص بشكل مجهول.") +
       panel(I.doc, "قواعد المجتمع", "احترم الآخرين. ممنوع السب والتنمر والتهديد والتشهير وكشف المعلومات الشخصية. التعليقات للتفاعل المحترم فقط.") +
-      panel(I.lock, "سياسة الخصوصية", "حسابك مجهول أمام بقية المستخدمين. لا نطلب اسمك أو صورتك أو بريدك أو رقم هاتفك. هذا لا يعني أنه مجهول أمام أنظمة الحماية والإدارة المخولة قانونياً.") +
+      panel(I.lock, "سياسة الخصوصية", "حسابك مجهول أمام بقية المستخدمين. لا نطلب اسمك أو صورتك أو بريدك أو رقم هاتفك. هذا لا يعني أنه مجهول أمام أنظمة الحماية والإدارة المخولة قانونياً. الحساب مرتبط بهذا الجهاز، وإذا حذفت التطبيق أو مسحت بياناته فلا يمكن استرجاعه.") +
       '</div><button class="cta" type="button" data-act="logout">' + I.exit + ' تسجيل الخروج</button></div>';
   }
 
@@ -491,30 +498,34 @@
   document.addEventListener("input", function (e) {
     if (e.target.name === "text" && $("#cnt")) $("#cnt").textContent = e.target.value.length + " حرف";
   });
-  $("#login-button").addEventListener("click", function () {
-    var btn = this;
-    if (btn.disabled) return;
+  function createNewAccount(btn) {
     btn.disabled = true;
     S.createAccount().then(function (a) {
       go("#/home");
-      showWelcomeMessage(a);
+      showWelcomeMessage(a.num);
     }).catch(function (e) { toast(e.message); }).then(function () { btn.disabled = false; });
+  }
+  $("#login-button").addEventListener("click", function () {
+    var btn = this, prev = S.previous();
+    if (btn.disabled) return;
+    if (prev) {
+      askConfirm("لديك حساب سابق على هذا الجهاز (مجهول رقم " + prev.num + "). إنشاء حساب جديد يعني أنك لن تستطيع الرجوع إلى الحساب القديم ولا إلى مسوداته. هل تريد المتابعة؟", function () { createNewAccount(btn); });
+      return;
+    }
+    createNewAccount(btn);
   });
-  function showWelcomeMessage(account) {
-    if (!account || account.num == null) return;
-    $("#welcome-number").textContent = String(account.num);
+  // رسالة الترحيب: تظهر عند كل دخول للتطبيق (فتح التطبيق، حساب جديد، متابعة الحساب السابق)
+  function showWelcomeMessage(num) {
+    $("#welcome-number").textContent = String(num);
     $("#welcome-message").hidden = false;
+    $("#welcome-continue").focus();
   }
   function closeWelcomeMessage() { $("#welcome-message").hidden = true; }
   $("#welcome-continue").addEventListener("click", closeWelcomeMessage);
   $("#welcome-close").addEventListener("click", closeWelcomeMessage);
   $("#more-info").addEventListener("click", function () { $("#info").hidden = !$("#info").hidden; });
   $("#resume").addEventListener("click", function () {
-    try {
-      var account = S.resume();
-      go("#/home");
-      showWelcomeMessage(account || S.current());
-    } catch (e) { toast(e.message); }
+    try { var a = S.resume(); go("#/home"); showWelcomeMessage(a.num); } catch (e) { toast(e.message); }
   });
   window.addEventListener("hashchange", route);
 
@@ -522,19 +533,15 @@
   applyTheme();
   var initError = null;
   Promise.all([
-    new Promise(function (resolve) { setTimeout(resolve, 4000); }),
+    new Promise(function (resolve) { setTimeout(resolve, SPLASH_MS); }),
     new Promise(function (resolve) {
       if (document.readyState === "complete") resolve();
       else window.addEventListener("load", resolve, { once: true });
     }),
     Promise.resolve().then(function () { return S.init(); }).catch(function (e) { initError = e; })
   ]).then(function () {
-    booted = true;
-    route();
-    // إظهار رسالة الترحيب في كل مرة يُفتح فيها التطبيق لحساب مسجل الدخول.
-    // الإغلاق يخص هذه الجلسة فقط؛ لا نخزن علامة تمنع ظهورها في المرات القادمة.
-    var activeAccount = S.current();
-    if (activeAccount) showWelcomeMessage(activeAccount);
+    booted = true; route();
+    if (S.current()) showWelcomeMessage(S.current().num);
     if (initError) toast(initError.message);
   });
 })();

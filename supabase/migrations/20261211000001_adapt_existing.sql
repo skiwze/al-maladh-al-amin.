@@ -91,7 +91,12 @@ create trigger comments_guard before insert or update on public.comments
   for each row execute function public.comments_guard();
 
 -- 5) البلاغات: لا تكرار، والهدف يجب أن يكون موجوداً
-create unique index if not exists reports_author_target_idx on public.reports (author_id, target_id);
+do $$
+begin
+  create unique index if not exists reports_author_target_idx on public.reports (author_id, target_id);
+exception when unique_violation then
+  raise notice 'يوجد في reports بلاغات مكررة قديمة، لذلك تم تخطي الفهرس الفريد (لم يُحذف أي شيء).';
+end $$;
 create or replace function public.reports_guard() returns trigger
 language plpgsql security definer set search_path = public as $$
 begin

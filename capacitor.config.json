@@ -2,7 +2,6 @@
   "appId": "com.almaladh.alamin",
   "appName": "الملاذ الآمن",
   "webDir": "www",
-  "bundledWebRuntime": false,
   "server": {
     "androidScheme": "https"
   }

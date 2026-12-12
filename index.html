@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/fonts.css">
   <link rel="stylesheet" href="css/app.css">
 </head>
 <body>
@@ -44,9 +45,29 @@
     </nav>
   </main>
 
+  <section id="welcome-message" class="welcome-message" role="dialog" aria-modal="true" aria-labelledby="welcome-title" aria-describedby="welcome-description" hidden>
+    <div class="welcome-card">
+      <button id="welcome-close" class="welcome-close" type="button" aria-label="إغلاق رسالة الترحيب">×</button>
+      <div class="welcome-art" aria-hidden="true"><img src="assets/welcome-tree-book.jpg" alt=""></div>
+      <div class="welcome-content">
+        <p class="welcome-eyebrow">أهلاً بك في الملاذ الآمن</p>
+        <h1 id="welcome-title">مرحباً بك أيها المجهول</h1>
+        <div class="welcome-number-wrap"><span>رقم</span> <strong id="welcome-number" dir="ltr">1</strong></div>
+        <p id="welcome-description" class="welcome-copy">هنا، لا أحد يعرف من تكون.<br>لا اسم يعرّف بك، ولا ماضٍ يحكم عليك، ولا أحكام تنتظرك.</p>
+        <div class="welcome-divider"><span>✦</span></div>
+        <p class="welcome-invitation">اكتب قصتك كما تشاء...</p>
+        <p class="welcome-copy welcome-story">أخرج ما في قلبك، شارك أفكارك، واحكِ ما عجزت عن قوله في مكان آخر.</p>
+        <p class="welcome-identity">هنا، صوتك هو هويتك.</p>
+        <p class="welcome-farewell">أهلاً بك في عالم المجهولين.</p>
+        <button id="welcome-continue" class="welcome-continue" type="button">الدخول إلى الملاذ الآمن <span aria-hidden="true">←</span></button>
+      </div>
+    </div>
+  </section>
+
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+  <script src="js/vendor/supabase.js"></script>
+  <script>window.supabase || document.write('<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"><\/script>');</script>
   <script src="js/config.js"></script>
   <script src="js/store.js"></script>
   <script src="js/app.js"></script>

@@ -13,14 +13,17 @@
 - Android Studio مع Android SDK وBuild Tools
 - JDK متوافق مع إصدار Android Gradle Plugin الذي ينشئه Capacitor
 
+> `npm install` ينسخ تلقائياً مكتبة Supabase وخط Cairo إلى التطبيق (scripts/vendor.js) ليعمل بدون CDN.
+> `npm run android:icons` يطبّق أيقونات أندرويد الجاهزة من مجلد `android-res/`.
+
 ## إنشاء مشروع Android لأول مرة
 افتح Terminal داخل هذا المجلد (`al_maladh_al_amin_app`) وشغّل:
 
 ```bash
 npm install
 npx cap add android
-npm run icons
 npx cap sync android
+npm run android:icons
 npx cap open android
 ```
 
@@ -28,8 +31,8 @@ npx cap open android
 
 ```bash
 npm install
-npm run icons
 npx cap sync android
+npm run android:icons
 npx cap open android
 ```
 

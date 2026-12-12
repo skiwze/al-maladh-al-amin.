@@ -315,3 +315,64 @@ button:focus-visible, a:focus-visible { outline: 2px solid #00e6a0; outline-offs
   .youtube-head strong { font-size: 13px; }
   .youtube-video { flex-basis: 82%; }
 }
+
+
+
+/* ——— نافذة الترحيب المنبثقة ——— */
+.welcome-message {
+  position: fixed; inset: 0; z-index: 100; display: grid; place-items: center;
+  box-sizing: border-box; padding: max(12px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
+  background: rgba(2, 12, 16, .84); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  overscroll-behavior: contain;
+}
+.welcome-message[hidden] { display: none !important; }
+.welcome-card {
+  position: relative; width: min(100%, 470px); max-height: 94dvh; overflow-y: auto; overscroll-behavior: contain;
+  box-sizing: border-box; border: 1.5px solid rgba(0, 231, 163, .78); border-radius: 28px;
+  color: #F8F8F1; text-align: center; background: radial-gradient(ellipse at 50% 0%, #17463f 0%, #06272a 48%, #041b20 100%);
+  box-shadow: 0 0 0 1px rgba(231,184,74,.26), 0 0 26px rgba(0,226,157,.22), 0 25px 70px rgba(0,0,0,.62);
+  scrollbar-width: thin; scrollbar-color: rgba(0,220,154,.45) transparent;
+}
+.welcome-close {
+  position: absolute; z-index: 3; top: 12px; inset-inline-end: 12px; width: 40px; height: 40px;
+  display: grid; place-items: center; padding: 0; border: 2px solid #E8B83F; border-radius: 50%;
+  background: rgba(2,18,20,.88); color: #fff; font: 400 30px/1 Arial,sans-serif; cursor: pointer;
+  box-shadow: 0 0 12px rgba(231,184,74,.3);
+}
+.welcome-art { position: relative; height: clamp(125px, 24vh, 190px); overflow: hidden; background: #062a2a; }
+.welcome-art::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(transparent, #06272a); }
+.welcome-art img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 48%; }
+.welcome-content { position: relative; padding: 0 22px 22px; }
+.welcome-eyebrow { margin: 0 0 5px; color: #EBC45A; font-size: 12px; font-weight: 800; }
+.welcome-card h1 { margin: 0 auto 9px; color: #FFE08A; font-size: clamp(21px, 5.6vw, 27px); line-height: 1.55; font-weight: 800; }
+.welcome-number-wrap {
+  display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-width: 130px;
+  margin: 0 auto 12px; padding: 5px 24px; border: 1px solid #EBC45A; border-radius: 999px;
+  color: #17140a; background: linear-gradient(180deg, #FFE69A, #DDAA3D); box-shadow: 0 4px 16px rgba(229,177,61,.18);
+  font-size: 18px; font-weight: 800;
+}
+#welcome-number { display: inline-block; direction: ltr; unicode-bidi: isolate; font-size: 25px; }
+.welcome-copy { margin: 0; color: rgba(255,255,255,.94); font-size: clamp(13px, 3.7vw, 15px); line-height: 1.9; }
+.welcome-divider { display: flex; align-items: center; gap: 10px; margin: 9px 0 5px; color: #EBC45A; }
+.welcome-divider::before,.welcome-divider::after { content: ""; height: 1px; flex: 1; background: linear-gradient(90deg, transparent, #D8A832); }
+.welcome-divider::after { transform: scaleX(-1); }
+.welcome-invitation { margin: 0 0 3px; color: #F3BD27; font-size: clamp(17px, 4.5vw, 21px); font-weight: 800; }
+.welcome-story { margin-bottom: 11px; }
+.welcome-identity { margin: 0 auto 8px; padding: 7px 10px; border: 1px solid rgba(48,255,170,.85); border-radius: 999px; color: #FFE08A; font-size: clamp(15px, 4vw, 19px); font-weight: 800; box-shadow: 0 0 13px rgba(0,231,163,.16); }
+.welcome-farewell { margin: 0 0 13px; color: #fff; font-size: 14px; font-weight: 700; }
+.welcome-continue {
+  display: flex; align-items: center; justify-content: center; gap: 9px; width: min(100%, 330px); min-height: 52px;
+  margin: 0 auto; padding: 10px 16px; border: 1px solid #FFE08A; border-radius: 999px;
+  color: #17140a; background: linear-gradient(180deg, #FFE17B, #D99B22); font: 800 16px "Cairo", system-ui, sans-serif;
+  cursor: pointer; box-shadow: 0 5px 18px rgba(225,166,44,.25), inset 0 1px rgba(255,255,255,.6);
+}
+.welcome-continue:active { transform: scale(.98); }
+@media (max-height: 700px) {
+  .welcome-card { max-height: 96dvh; }
+  .welcome-art { height: 105px; }
+  .welcome-content { padding-inline: 17px; padding-bottom: 15px; }
+  .welcome-copy { line-height: 1.65; }
+  .welcome-divider { margin: 5px 0 2px; }
+  .welcome-farewell { margin-bottom: 8px; }
+  .welcome-continue { min-height: 46px; }
+}
